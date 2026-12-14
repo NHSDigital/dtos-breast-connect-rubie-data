@@ -128,7 +128,7 @@ Common variables:
 | Variable | Purpose |
 | --- | --- |
 | REGION | Azure region for deployment. Default is UK South. |
-| APP_SHORT_NAME | Application short code to identify the deployments and resources. Default is 'nbsse'. |
+| APP_SHORT_NAME | Application short code to identify the deployments and resources. Default is 'crd'. |
 | STORAGE_ACCOUNT_RG | Resource group that hosts Terraform state storage. Default is 'rg-dtos-state-files'. |
 | ENABLE_SOFT_DELETE | Enables or disables blob delete retention policies. |
 | AZURE_SUBSCRIPTION | Full display name of the application subscription used for 'az account set'. |
@@ -188,7 +188,7 @@ make dev bootstrap
 You can also specify any optional overrides as environment variables passed to the script, like:
 
 ```bash
-make dev bootstrap REGION="UK South" APP_SHORT_NAME="nbsse"
+make dev bootstrap REGION="UK South" APP_SHORT_NAME="crd"
 ```
 
 To target a production environment, please use the following:
