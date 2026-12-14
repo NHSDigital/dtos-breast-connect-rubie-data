@@ -1,6 +1,7 @@
 [A-Z]+s
 Bitwarden
 bot
+crd
 Cyber
 Dependabot
 dev
