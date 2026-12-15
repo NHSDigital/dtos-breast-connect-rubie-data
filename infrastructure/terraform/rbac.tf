@@ -16,16 +16,3 @@ resource "azurerm_role_definition" "blob_upload_only" {
     azurerm_resource_group.deploy_resource_group.id,
   ]
 }
-
-resource "azuread_group" "upload_group" {
-  for_each         = var.upload_accounts
-  display_name     = "screening_${var.app_short_name}_${var.environment}_${each.key}_uploaders"
-  security_enabled = true
-}
-
-resource "azurerm_role_assignment" "bso_container_upload_only" {
-  for_each           = local.upload_containers
-  scope              = azurerm_storage_container.upload_containers[each.key].resource_manager_id
-  role_definition_id = azurerm_role_definition.blob_upload_only.role_definition_resource_id
-  principal_id       = azuread_group.upload_group[each.value.suffix].object_id
-}

@@ -88,9 +88,15 @@ variable "log_analytics_retention_days" {
 }
 
 variable "upload_accounts" {
-  description = "Upload storage accounts keyed by suffix, appended to the base storage account name"
+  description = "Upload storage accounts keyed by account name, with bso_code appended to the base storage account name"
   type = map(object({
+    bso_code       = string
     container_name = optional(string, "uploads")
     ip_addresses   = optional(list(string), [])
   }))
+
+  validation {
+    condition     = length(distinct([for account in values(var.upload_accounts) : account.bso_code])) == length(var.upload_accounts)
+    error_message = "Each upload account must have a unique bso_code."
+  }
 }

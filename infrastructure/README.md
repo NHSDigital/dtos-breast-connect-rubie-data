@@ -121,7 +121,7 @@ Environment-specific variables:
 - [infrastructure/environments/dev/variables.sh](environments/dev/variables.sh)
 - [infrastructure/environments/prod/variables.sh](environments/prod/variables.sh)
 
-Upload storage accounts are defined per environment in `upload-accounts.tfvars.json` (for example [infrastructure/environments/dev/upload-accounts.tfvars.json](environments/dev/upload-accounts.tfvars.json)). Each key is the suffix appended to the base storage account name. `security_group_name` is the Entra group granted upload access to the account's containers and defaults to `screening_<app-short-name>_<environment>_uploaders`. `container_name` defaults to `user-data`. `ip_addresses` defaults to no IP restriction.
+Upload storage accounts are defined per environment in `upload-accounts.tfvars.json` (for example [infrastructure/environments/dev/upload-accounts.tfvars.json](environments/dev/upload-accounts.tfvars.json)). Each key is the account name, and `bso_code` is appended to the base storage account name (and must be unique across entries). `container_name` defaults to `uploads`. `ip_addresses` defaults to no IP restriction.
 
 Common variables:
 

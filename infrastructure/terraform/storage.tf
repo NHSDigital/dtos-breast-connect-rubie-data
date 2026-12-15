@@ -1,20 +1,21 @@
 locals {
   # we dont want accounts to start with numbers
-  base_storage_account_name = replace("sanhsd${var.app_short_name}${var.environment}", "/[^0-9a-z]/", "")
+  base_storage_account_name = replace("sanhs${var.app_short_name}${var.environment}", "/[^0-9a-z]/", "")
 
   upload_accounts_map = {
-    for suffix, account in var.upload_accounts :
-    "${local.base_storage_account_name}${suffix}" => {
-      account_name   = "${local.base_storage_account_name}${suffix}"
-      suffix         = suffix
-      container_name = account.container_name
-      ip_addresses   = account.ip_addresses
+    for account, details in var.upload_accounts :
+    account => {
+      account        = account
+      account_name   = "${local.base_storage_account_name}${details.bso_code}"
+      bso_code       = details.bso_code
+      container_name = details.container_name
+      ip_addresses   = details.ip_addresses
     }
   }
 
   upload_containers = {
-    for account_name, account in local.upload_accounts_map :
-    "${account_name}-${account.container_name}" => account
+    for account, details in local.upload_accounts_map :
+    "${account}-${details.container_name}" => details
   }
 }
 
@@ -67,6 +68,6 @@ resource "azurerm_storage_account" "upload_accounts" {
 resource "azurerm_storage_container" "upload_containers" {
   for_each              = local.upload_containers
   name                  = each.value.container_name
-  storage_account_id    = azurerm_storage_account.upload_accounts[each.value.account_name].id
+  storage_account_id    = azurerm_storage_account.upload_accounts[each.value.account].id
   container_access_type = "private"
 }
