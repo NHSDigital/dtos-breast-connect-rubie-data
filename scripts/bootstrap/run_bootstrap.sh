@@ -83,6 +83,13 @@ check_prerequisites() {
 
   userGroupPrincipalID=$(az ad group show --group "$userGroupName" --query id -o tsv 2>/dev/null || true)
   if [ -z "$userGroupPrincipalID" ]; then
+    log_warn "Entra group '[[$userGroupName]]' does not exist and must be created before running the what-if preview."
+    log_warn "Cancelling the later deployment will not delete this group."
+    read -r -p "Create Entra group '$userGroupName' now? (y/n): " createGroupConfirm
+    if [[ "$createGroupConfirm" != "y" ]]; then
+      log_info "Cancelled before creating Entra group. No changes were made."
+      exit 0
+    fi
     log_step "Creating Entra group '[[$userGroupName]]'..."
     userGroupPrincipalID=$(az ad group create --display-name "$userGroupName" --mail-nickname "$userGroupName" --query id -o tsv)
     log_ok "Created Entra group '[[$userGroupName]]' ([[$userGroupPrincipalID]])"
