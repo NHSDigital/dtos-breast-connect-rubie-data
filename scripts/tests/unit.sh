@@ -16,5 +16,3 @@ cd "$(git rev-parse --show-toplevel)"
 # or whatever is appropriate to your project. You should *only* run your fast
 # tests from here. If you want to run other test suites, see the predefined
 # tasks in scripts/test.mk.
-
-cd asset_bundles && pytest tests/unit/

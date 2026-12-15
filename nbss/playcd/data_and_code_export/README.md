@@ -66,6 +66,6 @@ This will save the tables as .csv into the folder `\cache_data_export`
 
 - In Parallels, install Python 32-bit: open powershell and run `winget install Python.Python.3.12 --architecture x86`
 - Then run `py -3.12-32 -m pip install pyodbc python-dotenv`
-- Open file explorer (in Windows) and find `dtos-breast-nbss-extraction\nbss\playcd\data_and_code_export`. Most likely in 'Home on Mac (Z:/)' drive. Copy the path (for example: `Z:\dtos-breast-nbss-extraction\nbss\playcd\data_and_code_export`).
+- Open file explorer (in Windows) and find `dtos-breast-connect-rubie-data\nbss\playcd\data_and_code_export`. Most likely in 'Home on Mac (Z:/)' drive. Copy the path (for example: `Z:\dtos-breast-connect-rubie-data\nbss\playcd\data_and_code_export`).
 - run `cd <path from above>`
 - run `py -3.12-32 export_app_tables.py`
