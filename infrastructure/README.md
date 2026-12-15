@@ -104,7 +104,7 @@ Before running bootstrap, several tools and other requirements must be in place:
 
 - Install Azure CLI and authenticate with `az login`.
 - Ensure access to both subscriptions specified in the target environment's variables script.
-- Ensure the required Entra group exists: `screening_<app-short-name>_<environment>`.
+- Bootstrap creates the Entra group `screening_<app-short-name>_<environment>_tfstate` if it does not exist, and grants it access to the Terraform state storage account.
 - Install GNU Make and Bash.
 - On Windows with WSL, you might run into CRLF issues so please ensure the shell and make files use LF endings.
 
@@ -121,12 +121,14 @@ Environment-specific variables:
 - [infrastructure/environments/dev/variables.sh](environments/dev/variables.sh)
 - [infrastructure/environments/prod/variables.sh](environments/prod/variables.sh)
 
+Upload storage accounts are defined per environment in `upload-accounts.tfvars.json` (for example [infrastructure/environments/dev/upload-accounts.tfvars.json](environments/dev/upload-accounts.tfvars.json)). Each key is the account name, and `bso_code` is appended to the base storage account name (and must be unique across entries). `container_name` defaults to `uploads`. `ip_addresses` defaults to no IP restriction.
+
 Common variables:
 
 | Variable | Purpose |
 | --- | --- |
 | REGION | Azure region for deployment. Default is UK South. |
-| APP_SHORT_NAME | Application short code to identify the deployments and resources. Default is 'nbsse'. |
+| APP_SHORT_NAME | Application short code to identify the deployments and resources. Default is 'crd'. |
 | STORAGE_ACCOUNT_RG | Resource group that hosts Terraform state storage. Default is 'rg-dtos-state-files'. |
 | ENABLE_SOFT_DELETE | Enables or disables blob delete retention policies. |
 | AZURE_SUBSCRIPTION | Full display name of the application subscription used for 'az account set'. |
@@ -186,7 +188,7 @@ make dev bootstrap
 You can also specify any optional overrides as environment variables passed to the script, like:
 
 ```bash
-make dev bootstrap REGION="UK South" APP_SHORT_NAME="nbsse"
+make dev bootstrap REGION="UK South" APP_SHORT_NAME="crd"
 ```
 
 To target a production environment, please use the following:
@@ -254,6 +256,6 @@ are created by this peering configuration.
   Cause: missing group or permission issue when querying Entra.
   Fix:
 
-- Verify naming pattern `screening_<app-short-name>_<environment>`.
+- Verify naming pattern `screening_<app-short-name>_<environment>_tfstate`.
 - Confirm your account can query Entra groups.
   - use `az login --tenant xxxx` to log into the specified tenant

@@ -1,53 +1,21 @@
 locals {
   # we dont want accounts to start with numbers
-  base_storage_account_name = replace("sa${var.app_short_name}${var.environment}", "/[^0-9a-z]/", "")
-
-  upload_account_rows = csvdecode(data.local_file.upload_accounts.content)
-
-  per_trust_upload_accounts = [
-    for row in local.upload_account_rows : {
-      account_name = "${local.base_storage_account_name}${trimspace(row.suffix)}"
-
-      ipAddresses = distinct([
-        for ip in(
-          trimspace(try(row.ipAddresses, try(row.ipAddress, ""))) != ""
-          ? split(";", replace(trimspace(try(row.ipAddresses, try(row.ipAddress, ""))), ",", ";"))
-          : []
-        ) :
-        trimspace(ip)
-        if trimspace(ip) != "" &&
-          lower(trimspace(ip)) != "null" &&
-          length(split(".", trimspace(ip))) == 4
-      ])
-
-      containers = [
-        {
-          container_name      = trimspace(row.container_name) != "" ? trimspace(row.container_name) : "user-data"
-          security_group_name = trimspace(row.security_group_name) != "" ? trimspace(row.security_group_name) : "screening_nbsse_dev"
-        }
-      ]
-    }
-  ]
+  base_storage_account_name = replace("sanhs${var.app_short_name}${var.environment}", "/[^0-9a-z]/", "")
 
   upload_accounts_map = {
-    for account in local.per_trust_upload_accounts :
-    account.account_name => account
+    for account, details in var.upload_accounts :
+    account => {
+      account        = account
+      account_name   = "${local.base_storage_account_name}${details.bso_code}"
+      bso_code       = details.bso_code
+      container_name = details.container_name
+      ip_addresses   = details.ip_addresses
+    }
   }
 
   upload_containers = {
-    for item in flatten([
-      for account in local.per_trust_upload_accounts : [
-        for container in account.containers : {
-          key = "${account.account_name}-${try(container.container_name, "user-data")}"
-          value = {
-            account_name        = account.account_name
-            container_name      = try(container.container_name, "user-data")
-            security_group_name = try(container.security_group_name, "screening_nbsse_dev")
-          }
-        }
-      ]
-    ]) :
-    item.key => item.value
+    for account, details in local.upload_accounts_map :
+    "${account}-${details.container_name}" => details
   }
 }
 
@@ -69,7 +37,7 @@ resource "azurerm_storage_account" "upload_accounts" {
 
   # Apply ip address filters if supplied
   dynamic "network_rules" {
-    for_each = length(each.value.ipAddresses) > 0 ? [each.value.ipAddresses] : []
+    for_each = length(each.value.ip_addresses) > 0 ? [each.value.ip_addresses] : []
 
     content {
       default_action = "Deny"
@@ -100,6 +68,6 @@ resource "azurerm_storage_account" "upload_accounts" {
 resource "azurerm_storage_container" "upload_containers" {
   for_each              = local.upload_containers
   name                  = each.value.container_name
-  storage_account_id    = azurerm_storage_account.upload_accounts[each.value.account_name].id
+  storage_account_id    = azurerm_storage_account.upload_accounts[each.value.account].id
   container_access_type = "private"
 }

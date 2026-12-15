@@ -1,6 +1,7 @@
 variable "app_short_name" {
   description = "Application short name (6 characters)"
   type        = string
+  default     = "crd"
 }
 
 variable "env_config" {
@@ -71,12 +72,12 @@ variable "storage_blob_private_dns_zone_name" {
 }
 
 variable "nbss_vnet_address" {
-  type = string
+  type        = string
   description = "Address space for the NBSS spoke virtual network"
 }
 
 variable "pep_subnet_address" {
-  type = list(string)
+  type        = list(string)
   description = "Address prefixes for the Private Endpoint subnet"
 }
 
@@ -84,4 +85,18 @@ variable "log_analytics_retention_days" {
   description = "Retention days for the Log Analytics workspace"
   type        = number
   default     = 30
+}
+
+variable "upload_accounts" {
+  description = "Upload storage accounts keyed by account name, with bso_code appended to the base storage account name"
+  type = map(object({
+    bso_code       = string
+    container_name = optional(string, "uploads")
+    ip_addresses   = optional(list(string), [])
+  }))
+
+  validation {
+    condition     = length(distinct([for account in values(var.upload_accounts) : account.bso_code])) == length(var.upload_accounts)
+    error_message = "Each upload account must have a unique bso_code."
+  }
 }

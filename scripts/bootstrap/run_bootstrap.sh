@@ -76,15 +76,23 @@ MAIN_DEPLOYMENT_NAME="bootstrap-${APP_SHORT_NAME}-${ENV_CONFIG}-main"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/../.." && pwd)"
 MAIN_TEMPLATE="${REPO_ROOT}/infrastructure/bootstrap/main.bicep"
-userGroupName="screening_${APP_SHORT_NAME}_${ENV_CONFIG}"
+userGroupName="screening_${APP_SHORT_NAME}_${ENV_CONFIG}_tfstate"
 
 check_prerequisites() {
   local command_name template subscription_id
 
   userGroupPrincipalID=$(az ad group show --group "$userGroupName" --query id -o tsv 2>/dev/null || true)
   if [ -z "$userGroupPrincipalID" ]; then
-    log_warn "Required Entra group '[[$userGroupName]]' was not found or cannot be read"
-    return 1
+    log_warn "Entra group '[[$userGroupName]]' does not exist and must be created before running the what-if preview."
+    log_warn "Cancelling the later deployment will not delete this group."
+    read -r -p "Create Entra group '$userGroupName' now? (y/n): " createGroupConfirm
+    if [[ "$createGroupConfirm" != "y" ]]; then
+      log_info "Cancelled before creating Entra group. No changes were made."
+      exit 0
+    fi
+    log_step "Creating Entra group '[[$userGroupName]]'..."
+    userGroupPrincipalID=$(az ad group create --display-name "$userGroupName" --mail-nickname "$userGroupName" --query id -o tsv)
+    log_ok "Created Entra group '[[$userGroupName]]' ([[$userGroupPrincipalID]])"
   fi
 
   userGroupDisplayName=$(az ad group show --group "$userGroupName" --query displayName -o tsv 2>/dev/null || true)
