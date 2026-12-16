@@ -49,6 +49,14 @@ foreach ($name in 'Attachments', 'Letters', 'Labels', 'Reports') {
     }
 }
 
+# Worst case the zip is about the size of the source files; filling the IRIS volume can hang IRIS.
+$sourceSize = ($files | Measure-Object -Property Length -Sum).Sum
+$requiredSpace = [long]($sourceSize * 1.1)
+$outputDrive = [System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($PSScriptRoot))
+if ($outputDrive.AvailableFreeSpace -lt $requiredSpace) {
+    throw "Not enough free space on $($outputDrive.Name): need $([math]::Round($requiredSpace / 1GB, 2)) GB, have $([math]::Round($outputDrive.AvailableFreeSpace / 1GB, 2)) GB."
+}
+
 Write-Host "Creating $zipPath ..."
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $zip = [System.IO.Compression.ZipFile]::Open($zipPath, 'Create')
