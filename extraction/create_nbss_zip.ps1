@@ -37,7 +37,7 @@ if ($latest.LastWriteTime -lt (Get-Date).AddDays(-7)) {
 }
 
 $files = $backups
-foreach ($name in 'Attachments', 'Letters', 'Labels', 'Reports') {
+foreach ($name in 'Attachments', 'Letters', 'Labels', 'Reports', 'Forms') {
     $folder = Join-Path $nbssRoot $name
     if (Test-Path -LiteralPath $folder) {
         $folderFiles = @(Get-ChildItem -LiteralPath $folder -File -Recurse -Force)
@@ -49,12 +49,12 @@ foreach ($name in 'Attachments', 'Letters', 'Labels', 'Reports') {
     }
 }
 
-# Worst case the zip is about the size of the source files; filling the IRIS volume can hang IRIS.
 $sourceSize = ($files | Measure-Object -Property Length -Sum).Sum
 $requiredSpace = [long]($sourceSize * 1.1)
-$outputDrive = [System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($PSScriptRoot))
-if ($outputDrive.AvailableFreeSpace -lt $requiredSpace) {
-    throw "Not enough free space on $($outputDrive.Name): need $([math]::Round($requiredSpace / 1GB, 2)) GB, have $([math]::Round($outputDrive.AvailableFreeSpace / 1GB, 2)) GB."
+$outputRoot = [System.IO.Path]::GetPathRoot($PSScriptRoot)
+$freeSpace = [long](New-Object -ComObject Scripting.FileSystemObject).GetDrive($outputRoot).AvailableSpace
+if ($freeSpace -lt $requiredSpace) {
+    throw "Not enough free space on ${outputRoot}: need $([math]::Round($requiredSpace / 1GB, 2)) GB, have $([math]::Round($freeSpace / 1GB, 2)) GB."
 }
 
 Write-Host "Creating $zipPath ..."
