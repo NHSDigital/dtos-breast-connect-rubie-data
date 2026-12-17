@@ -108,7 +108,7 @@ To install AzCopy somewhere else, pass `-AzCopyInstallDir`:
 
 1. **Finds backup files**: the newest `BACKUP*.DAT` in each folder under `<NbssDrive>:\NBSS` and `<InterSystemsDrive>:\InterSystems`. For example, if `LIV_DAT` has both `BACKUP_CACHE.DAT` and `BACKUP_CACHE_1.DAT`, only the most recently modified one is zipped.
 2. **Checks the live data backup**: stops with an error if there's no `BACKUP*.DAT` directly in `<NbssDrive>:\NBSS\Cache\LIV_DAT` (subfolders such as `LIV_DAT\archive` don't count), or if the newest one is more than 7 days old
-3. **Finds NBSS files**: everything in `NBSS\Attachments`, `NBSS\Letters`, `NBSS\Labels` and `NBSS\Reports`. A missing folder is skipped with a warning.
+3. **Finds NBSS files**: everything in `NBSS\Attachments`, `NBSS\Letters`, `NBSS\Labels`, `NBSS\Reports` and `NBSS\Forms`. A missing folder is skipped with a warning.
 4. **Creates the zip** in the `extraction` folder as `<YYYY-MM-DD>-<bso_name>-<bso_code>.zip`. Paths inside the zip match the paths on disk without each file's drive letter, for example `NBSS/Attachments/...` and `NBSS/Cache/LIV_DAT/BACKUP_CACHE.DAT`. The zip also contains `manifest.csv` at its root, listing each file's `Path`, `SizeBytes` and `LastWriteTimeUtc` (ISO 8601), so the newest backup can be identified at restore time.
 5. **Checks the zip size**: if the zip is 50 GB or more, it's deleted and the script stops with an error
 
